@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOECDB v4.3 — Toronto &amp; Ontario Electrical Code Database (OESC 2024)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: { navy: { 950: '#07111f', 900: '#0d1c30', 800: '#142844' } }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.65); }
+      70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+    .jump-highlight { animation: pulseRing 1.2s ease-out 2; outline: 2px solid #2563eb; outline-offset: 2px; }
+    @media (min-width: 900px) {
+      .desktop-sidebar { display: flex !important; }
+      .desktop-main-offset { margin-left: 16.5rem; }
+      .mobile-only-bar { display: none !important; }
+    }
+    @media (max-width: 899px) {
+      .desktop-sidebar { display: none; }
+      .desktop-main-offset { margin-left: 0; padding-bottom: 5.5rem; }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      .desktop-main-offset { margin-left: 0 !important; padding-bottom: 0 !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#eef3f8] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen transition-colors duration-200">
+
+  <div id="drawerBackdrop" onclick="closeDrawer()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden no-print"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="desktop-sidebar fixed top-0 left-0 bottom-0 w-[16.5rem] bg-navy-900 text-white flex-col justify-between z-50 border-r border-navy-800 transition-transform duration-200 -translate-x-full lg:translate-x-0 no-print">
+    <div>
+      <div class="px-5 pt-5 pb-4 border-b border-white/10 flex items-center justify-between">
+        <button onclick="navigate('home')" class="flex items-center gap-3 text-left group">
+          <svg class="w-10 h-10 shrink-0" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect width="48" height="48" rx="12" fill="#142844" />
+            <path d="M23.5 6h1v7l2 14h-5l2-14V6z" fill="#e2e8f0" />
+            <circle cx="24" cy="17.5" r="3.4" fill="#60a5fa" />
+            <path d="M16 40l5.2-13h5.6L32 40h-3.6l-1.2-4h-6.4l-1.2 4H16z" fill="#cbd5e1" />
+            <path d="M35 12l-6 9h4.5L31 30l8-11h-4.5L35 12z" fill="#fbbf24" />
+          </svg>
+          <div>
+            <div class="text-lg font-black tracking-tight leading-none text-white">TOECDB</div>
+            <div class="text-[10px] text-slate-300 leading-tight mt-1">Toronto &amp; Ontario<br/>Electrical Code Database</div>
+          </div>
+        </button>
+        <button onclick="closeDrawer()" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-white/10" aria-label="Close navigation">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="px-3 py-4 space-y-1 text-sm font-medium" aria-label="Primary Navigation">
+        <button data-nav="home" onclick="navigate('home')" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition"><span>Home</span></button>
+        <button data-nav="codes" onclick="navigate('codes')" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition"><span>Code Library</span></button>
+        <button data-nav="reference" onclick="navigate('reference')" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition"><span>Wires &amp; Placement</span></button>
+        <button data-nav="checklists" onclick="navigate('checklists')" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition"><span>Checklists</span></button>
+        <button data-nav="boroughs" onclick="navigate('boroughs')" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition"><span>Boroughs &amp; Inspectors</span></button>
+        <button data-nav="tools" onclick="navigate('tools')" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition"><span>Tools &amp; Calculators</span></button>
+        <button data-nav="references" onclick="navigate('references')" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition"><span>Official References</span></button>
+        <button data-nav="settings" onclick="navigate('settings')" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition"><span>Settings &amp; Backup</span></button>
+      </nav>
+    </div>
+
+    <div class="p-4">
+      <div class="rounded-xl bg-white/5 border border-white/15 p-3.5 text-center">
+        <div class="text-xs font-bold text-white">Verified Reference Hub</div>
+        <div class="text-[10px] text-slate-300 leading-tight mt-0.5">OESC 2024 (29th Ed.)<br/>O. Reg. 87/25 (CO 2026)<br/>Toronto Hydro CoS (2026)<br/>Bulletins Merged Dec 19, 2026</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN SHELL -->
+  <div class="desktop-main-offset min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 h-14 flex items-center justify-between gap-3 no-print">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="openDrawer()" class="lg:hidden p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Open menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="text-xs sm:text-sm truncate">
+          <span class="font-semibold text-slate-700 dark:text-slate-200">Search. <em class="text-blue-600 dark:text-blue-400 font-semibold not-italic">Verify.</em> Comply.</span>
+          <span class="hidden sm:inline text-slate-400 mx-2">|</span>
+          <span id="headerEntryBadge" class="hidden sm:inline text-slate-500 dark:text-slate-400">TOECDB v4.3.2 — Bulletins Merged</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="toggleTheme()" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Toggle Theme">
+          <span class="text-xs font-bold">Theme</span>
+        </button>
+        <button onclick="window.print()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Print</button>
+      </div>
+    </header>
+
+    <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-semibold shadow-xl border border-white/15"></div>
+
+    <div class="flex-1 p-3 sm:p-6 max-w-[1440px] w-full mx-auto grid grid-cols-1 xl:grid-cols-[1fr_290px] gap-6 items-start">
+      <main class="min-w-0 space-y-6">
+
+        <!-- HOME -->
+        <section id="view-home" class="space-y-6">
+          <div class="relative overflow-hidden rounded-2xl bg-navy-950 text-white shadow-lg border border-slate-800">
+            <svg class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+              <defs><linearGradient id="skyGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b172a"/><stop offset="55%" stop-color="#17335e"/><stop offset="100%" stop-color="#3b5b8c"/></linearGradient></defs>
+              <rect width="1200" height="420" fill="url(#skyGrad)"/>
+              <circle cx="960" cy="110" r="95" fill="#f59e0b" opacity="0.16"/>
+              <g fill="#0c1b33" opacity="0.85">
+                <rect x="40" y="250" width="70" height="170"/><rect x="125" y="220" width="60" height="200"/><rect x="200" y="270" width="85" height="150"/>
+                <rect x="300" y="195" width="75" height="225"/><rect x="390" y="245" width="90" height="175"/><rect x="500" y="210" width="65" height="210"/>
+                <rect x="680" y="205" width="80" height="215"/><rect x="775" y="175" width="70" height="245"/><rect x="860" y="230" width="95" height="190"/>
+                <rect x="970" y="185" width="85" height="235"/><rect x="1070" y="240" width="95" height="180"/>
+              </g>
+              <g fill="#071224"><rect x="596" y="45" width="8" height="375"/><ellipse cx="600" cy="135" rx="26" ry="8" fill="#60a5fa" opacity="0.7"/><ellipse cx="600" cy="142" rx="18" ry="5" fill="#cbd5e1" opacity="0.5"/><path d="M582 420l14-140h8l14 140z"/></g>
+              <rect y="378" width="1200" height="42" fill="#060f1d" opacity="0.85"/>
+            </svg>
+            <div class="relative z-10 p-5 sm:p-8 lg:p-10 max-w-2xl">
+              <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">Toronto &amp; Ontario Electrical Code Database</h1>
+              <p class="text-xs sm:text-sm text-slate-200/90 mt-2.5 leading-relaxed">OESC 2024 (29th Ed.), O. Reg. 87/25 (2026 CO Alarms), ESA Technical Bulletins (2-3-19 through 12-19-17), Toronto Hydro Conditions of Service, Baseboard Heating, EVSE/ESS, and Turnover Checklists.</p>
+              <div class="relative mt-5" id="heroSearchWrap">
+                <form onsubmit="event.preventDefault(); goToSearch(heroSearch.value);" class="flex items-center bg-white rounded-xl p-1.5 shadow-xl">
+                  <input id="heroSearch" type="text" autocomplete="off" placeholder="Search rules, 2-005, 2-010, 4-032, 10-700, 12-566, Toronto Hydro..." class="w-full px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 bg-transparent outline-none" />
+                  <button type="submit" class="px-4 sm:px-6 py-2 rounded-lg bg-[#1d4ed8] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition shrink-0">Search</button>
+                </form>
+                <div id="heroDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl overflow-hidden max-h-72 overflow-y-auto z-50 divide-y divide-slate-100 dark:divide-slate-800"></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-3.5 text-xs">
+                <span class="text-slate-300 font-medium">Quick Jump:</span>
+                <button onclick="quickSearch('2-005')" class="px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white font-medium transition">Rule 2-005 Exemptions</button>
+                <button onclick="quickSearch('12-566')" class="px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white font-medium transition">NMSC Framing</button>
+                <button onclick="quickSearch('10-700')" class="px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white font-medium transition">Gas &amp; Drain Bonding</button>
+                <button onclick="navigate('tools')" class="px-2.5 py-1 rounded-md bg-amber-400/25 hover:bg-amber-400/35 border border-amber-300/40 text-amber-100 font-medium transition">120% Busbar &amp; EVEMS Calc</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <button onclick="navigate('codes')" class="text-left rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 hover:border-blue-500 transition">
+              <div class="text-sm font-bold text-slate-900 dark:text-white flex justify-between"><span>Code Library</span><span class="text-blue-600">&rsaquo;</span></div>
+              <p id="homeRuleCountText" class="text-xs text-slate-500 mt-1">All rules &amp; bulletins</p>
+            </button>
+            <button onclick="navigate('tools')" class="text-left rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 hover:border-blue-500 transition">
+              <div class="text-sm font-bold text-slate-900 dark:text-white flex justify-between"><span>Calculators</span><span class="text-blue-600">&rsaquo;</span></div>
+              <p class="text-xs text-slate-500 mt-1">Baseboard, Busbar/EVEMS, VD</p>
+            </button>
+            <button onclick="navigate('checklists')" class="text-left rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 hover:border-blue-500 transition">
+              <div class="text-sm font-bold text-slate-900 dark:text-white flex justify-between"><span>Checklists</span><span class="text-blue-600">&rsaquo;</span></div>
+              <p class="text-xs text-slate-500 mt-1">Rough-In, Turnover, TH CoS</p>
+            </button>
+            <button onclick="navigate('references')" class="text-left rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 hover:border-blue-500 transition">
+              <div class="text-sm font-bold text-slate-900 dark:text-white flex justify-between"><span>Official Sources</span><span class="text-blue-600">&rsaquo;</span></div>
+              <p class="text-xs text-slate-500 mt-1">Verified Primary Links</p>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold">Recently Viewed</h2>
+                <button onclick="navigate('codes')" class="text-xs font-semibold text-blue-600 hover:underline">View All &rsaquo;</button>
+              </div>
+              <ul id="recentList" class="space-y-2 text-xs"></ul>
+            </div>
+            <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2.5 text-xs">
+              <h2 class="text-sm font-bold">Verified Regulatory Effective Dates</h2>
+              <div class="border-l-2 border-blue-600 pl-2.5"><strong>OESC 2024 (29th Ed.)</strong> — Active May 1, 2025 (O. Reg. 164/99)</div>
+              <div class="border-l-2 border-rose-500 pl-2.5"><strong>CO Alarm Mandate (O. Reg. 87/25)</strong> — Active Jan 1, 2026 (every storey + near bedrooms)</div>
+              <div class="border-l-2 border-emerald-500 pl-2.5"><strong>Toronto Hydro CoS &amp; Bulletin 2-7-41</strong> — Active 2026 (EPR portal required)</div>
+              <div class="border-l-2 border-amber-500 pl-2.5"><strong>Plan Review Threshold (Rule 2-010)</strong> — 10 kW &rarr; 12 kW (July 6, 2026)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CODE LIBRARY -->
+        <section id="view-codes" class="hidden space-y-4">
+          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-xl font-extrabold">OESC 2024 Master Code &amp; Bulletin Database (v4.3.2)</h2>
+                <p class="text-xs text-slate-500">Summary cards for rapid reference only — always verify exact legal wording against linked official regulations &amp; ESA bulletins.</p>
+              </div>
+              <span id="codeMatchCount" class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 w-fit"></span>
+            </div>
+            <input id="codeSearchInput" type="text" autocomplete="off" placeholder="Filter by rule #, bulletin #, keyword, voltage, room, appliance, or trap..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-sm outline-none focus:border-blue-600" />
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="stageChips"></div>
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="categoryChips"></div>
+            </div>
+          </div>
+          <div id="rulesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- WIRES & PLACEMENT -->
+        <section id="view-reference" class="hidden space-y-5">
+          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+            <h2 class="text-xl font-extrabold">Copper Wire Gauge &amp; Breaker Reference</h2>
+            <div class="overflow-x-auto mt-4">
+              <table class="w-full text-left text-xs sm:text-sm min-w-[600px]">
+                <thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[11px] uppercase"><th class="py-2 pr-4">Gauge</th><th class="py-2 pr-4">Max Breaker</th><th class="py-2 pr-4">Jacket</th><th class="py-2 pr-4">Common Uses</th><th class="py-2">Notes</th></tr></thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                  <tr><td class="py-2 pr-4 font-bold text-blue-600">14 AWG</td><td class="py-2 pr-4 font-semibold">15 A</td><td class="py-2 pr-4">White</td><td class="py-2 pr-4">Lighting, fridge, DW, sump, 240V baseboards &le;2,880W</td><td class="py-2 text-slate-500">14/3 in legacy split kitchens</td></tr>
+                  <tr><td class="py-2 pr-4 font-bold text-blue-600">12 AWG</td><td class="py-2 pr-4 font-semibold">20 A</td><td class="py-2 pr-4">Yellow</td><td class="py-2 pr-4">Kitchen 5-20R, bath, MW, 240V baseboards &le;3,840W</td><td class="py-2 text-slate-500">80% continuous rule; Table B1/B2 VD</td></tr>
+                  <tr><td class="py-2 pr-4 font-bold text-blue-600">10 AWG</td><td class="py-2 pr-4 font-semibold">30 A</td><td class="py-2 pr-4">Orange</td><td class="py-2 pr-4">Dryer, water heater, 240V baseboards &le;5,760W</td><td class="py-2 text-slate-500">Max 30A heating; #10 Cu gas bond concealed</td></tr>
+                  <tr><td class="py-2 pr-4 font-bold text-blue-600">8 AWG</td><td class="py-2 pr-4 font-semibold">40 A</td><td class="py-2 pr-4">Black</td><td class="py-2 pr-4">Range (40 A), A/C, light EVSE</td><td class="py-2 text-slate-500">Check nameplate; #8 Al gas bond concealed</td></tr>
+                  <tr><td class="py-2 pr-4 font-bold text-blue-600">6 AWG</td><td class="py-2 pr-4 font-semibold">50–55 A*</td><td class="py-2 pr-4">Black</td><td class="py-2 pr-4">Range (50 A), hot tub, EV chargers</td><td class="py-2 text-slate-500">*Confirm ampacity; #6 Cu exposed gas bond</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHECKLISTS -->
+        <section id="view-checklists" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+            <div class="flex items-center justify-between"><div><h2 class="text-lg font-extrabold">Rough-In Checklist</h2><p class="text-xs text-slate-500">Before drywall closes</p></div><button onclick="resetChecklist('roughin')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700">Reset</button></div>
+            <div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">Completion</span><span id="roughinPct" class="text-blue-600">0%</span></div>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div id="roughinBar" class="h-full bg-blue-600 transition-all"></div></div>
+            <ul id="roughinChecklist" class="space-y-2 pt-1"></ul>
+          </div>
+          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+            <div class="flex items-center justify-between"><div><h2 class="text-lg font-extrabold">Final, Turnover &amp; Service Checklist</h2><p class="text-xs text-slate-500">Before ESA Final / move-in / energization</p></div><button onclick="resetChecklist('final')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700">Reset</button></div>
+            <div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">Completion</span><span id="finalPct" class="text-emerald-600">0%</span></div>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div id="finalBar" class="h-full bg-emerald-600 transition-all"></div></div>
+            <ul id="finalChecklist" class="space-y-2 pt-1"></ul>
+          </div>
+        </section>
+
+        <!-- BOROUGHS -->
+        <section id="view-boroughs" class="hidden space-y-5">
+          <h2 class="text-xl font-extrabold">Toronto Borough Profiles</h2>
+          <div id="boroughCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="text-lg font-extrabold">Inspector Quirk Tracker</h3>
+              <input id="inspectorFilter" type="text" placeholder="Filter by borough or note..." class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 text-xs outline-none" />
+            </div>
+            <form id="inspectorForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <select id="insBorough" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs"><option>Old Toronto</option><option>Scarborough</option><option>North York</option><option>Etobicoke</option><option>East York</option><option>York</option></select>
+              <input id="insLabel" required type="text" placeholder="Inspector / Desk ID" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs" />
+              <input id="insScope" required type="text" placeholder="Scope (Apt / House / Comm.)" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs" />
+              <input id="insQuirk" required type="text" placeholder="Focus area / pet peeve" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs" />
+              <button type="submit" class="rounded-lg bg-navy-900 text-white text-xs font-semibold py-2 px-3">Add Entry</button>
+            </form>
+            <div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[580px]"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 uppercase text-[10px]"><th class="py-2 pr-3">Borough</th><th class="py-2 pr-3">Inspector</th><th class="py-2 pr-3">Scope</th><th class="py-2 pr-3">Quirk</th><th class="py-2 text-right">Action</th></tr></thead><tbody id="inspectorRows" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- TOOLS & CALCULATORS -->
+        <section id="view-tools" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-800 p-5 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">120% Busbar &amp; EVEMS Check</h2>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Rule 64-112 / 86-300</span>
+            </div>
+            <p class="text-xs text-slate-500">Quick sanity check for backfed solar PV breakers (120% rule) and 12 kW ESA Plan Review trigger (Rule 2-010).</p>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <label class="space-y-1"><span class="font-semibold">Busbar (A)</span><input id="busRating" type="number" min="60" step="25" value="200" oninput="runCalculators()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-2" /></label>
+              <label class="space-y-1"><span class="font-semibold">Main (A)</span><input id="mainBreaker" type="number" min="60" step="25" value="200" oninput="runCalculators()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-2" /></label>
+              <label class="space-y-1"><span class="font-semibold">DER / EV (kW)</span><input id="derKw" type="number" min="0" step="0.5" value="10" oninput="runCalculators()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-2" /></label>
+            </div>
+            <div id="busbarResult" class="rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 p-3 text-xs text-emerald-950 dark:text-emerald-100 space-y-1"></div>
+          </div>
+
+          <div class="rounded-xl bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-800 p-5 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Baseboard Wattage Calc</h2>
+              <span class="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-[10px] font-bold">Rule 62-114</span>
+            </div>
+            <p class="text-xs text-slate-500">Applies the 80% continuous load rule to size breaker &amp; copper NMD90 wire.</p>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <label class="space-y-1"><span class="font-semibold text-slate-600 dark:text-slate-300">Total Watts (W)</span><input id="bbWatts" type="number" min="0" step="250" value="3000" oninput="runCalculators()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2" /></label>
+              <label class="space-y-1"><span class="font-semibold text-slate-600 dark:text-slate-300">Voltage</span><select id="bbVolts" onchange="runCalculators()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-2"><option value="240" selected>240 V (2-Pole)</option><option value="120">120 V (1-Pole)</option></select></label>
+            </div>
+            <div id="bbResult" class="rounded-lg bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 p-3 text-xs text-blue-950 dark:text-blue-100 space-y-1"></div>
+          </div>
+
+          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+            <h2 class="text-base font-extrabold">Box Fill Check</h2>
+            <p class="text-xs text-slate-500">Quick NMD90 box volume planning.</p>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <label class="space-y-1"><span class="font-semibold">14 AWG Cables</span><input id="calc14" type="number" min="0" value="2" oninput="runCalculators()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2" /></label>
+              <label class="space-y-1"><span class="font-semibold">12 AWG Cables</span><input id="calc12" type="number" min="0" value="1" oninput="runCalculators()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2" /></label>
+              <label class="space-y-1"><span class="font-semibold">Devices</span><input id="calcDev" type="number" min="0" value="1" oninput="runCalculators()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2" /></label>
+              <label class="space-y-1"><span class="font-semibold">Clamps / Bond</span><input id="calcBond" type="number" min="0" value="1" oninput="runCalculators()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2" /></label>
+            </div>
+            <div id="boxFillResult" class="rounded-lg bg-slate-100 dark:bg-slate-800 p-3 text-xs"></div>
+          </div>
+
+          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+            <h2 class="text-base font-extrabold">Voltage Drop Estimate</h2>
+            <p class="text-xs text-slate-500">1-phase copper (target &le; 3% branch drop; &le; 5% if combo panel &lt; 20 m per Bulletin 8-6-5).</p>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <label class="space-y-1"><span class="font-semibold">Volts</span><select id="calcVolts" onchange="runCalculators()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-2"><option value="120">120V</option><option value="240">240V</option></select></label>
+              <label class="space-y-1"><span class="font-semibold">Amps</span><input id="calcAmps" type="number" min="1" value="16" oninput="runCalculators()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-2" /></label>
+              <label class="space-y-1"><span class="font-semibold">Meters</span><input id="calcMeters" type="number" min="1" value="25" oninput="runCalculators()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-2" /></label>
+            </div>
+            <div id="loadResult" class="rounded-lg bg-slate-100 dark:bg-slate-800 p-3 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- OFFICIAL REFERENCES -->
+        <section id="view-references" class="hidden space-y-4">
+          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-xl font-extrabold">Official References &amp; Proof Hub</h2>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold">Bulletins Merged: Dec 19, 2026</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300">Primary authoritative links to Ontario e-Laws, ESA, TSSA, Measurement Canada, and Toronto Hydro Conditions of Service.</p>
+          </div>
+          <div id="referencesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="view-settings" class="hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 max-w-2xl">
+          <h2 class="text-xl font-extrabold">Settings &amp; Local Backup</h2>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="exportBackupJSON()" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold">Download JSON Backup</button>
+            <label class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold cursor-pointer">Import JSON Backup<input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden" /></label>
+            <button onclick="clearHistory()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">Clear History</button>
+          </div>
+        </section>
+      </main>
+
+      <!-- RIGHT RAIL -->
+      <aside class="space-y-4 no-print">
+        <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+          <div class="text-xs font-bold text-slate-500">Latest Verified Editions</div>
+          <div class="text-base font-extrabold">OESC 2024 (29th Ed.)</div>
+          <div class="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">Active May 1, 2025 &bull; O. Reg. 164/99</div>
+          <div class="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">O. Reg. 87/25 (CO): Jan 1, 2026</div>
+          <div class="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">ESA EPR Portal: Required (2-11-29)</div>
+        </div>
+        <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+          <div class="text-xs font-bold">Quick Field Note</div>
+          <textarea id="quickNote" rows="4" oninput="saveQuickNote()" placeholder="Unit #, lockbox, alarm dates, TH CoS revision..." class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-2.5 text-xs outline-none"></textarea>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-only-bar fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 text-[10px] font-semibold no-print">
+    <button data-nav="home" onclick="navigate('home')" class="mob-nav py-2.5">Home</button>
+    <button data-nav="codes" onclick="navigate('codes')" class="mob-nav py-2.5">Codes</button>
+    <button data-nav="tools" onclick="navigate('tools')" class="mob-nav py-2.5">Calc</button>
+    <button data-nav="checklists" onclick="navigate('checklists')" class="mob-nav py-2.5">Check</button>
+    <button data-nav="references" onclick="navigate('references')" class="mob-nav py-2.5">Sources</button>
+  </nav>
+
+  <script>
+    const RULES = [
+      // Original v4.3.2 entries
+      { id: 'ofc-co-2026', rule: 'OFC s.2.16 (2026)', cat: 'Emergency', stage: 'Turnover / Alarm Log', conf: 'Official Law', title: 'Carbon Monoxide Alarms (Jan 1, 2026)', spec: 'Near bedrooms + every storey', desc: 'Effective Jan 1, 2026 (O. Reg. 87/25 amending O. Reg. 213/07): CO alarms required adjacent to each sleeping area AND on every storey of homes/condos with fuel-burning appliances, fireplaces, attached garages, or heating air supplied from an external fuel-burning appliance.', trap: 'Missing CO alarms on non-bedroom storeys or assuming one alarm covers a multi-level condo.', ref: 'O. Reg. 87/25 (Ontario e-Laws)', refUrl: 'https://www.ontario.ca/laws/regulation/r25087', status: 'Active (Jan 1, 2026)' },
+      { id: 'ofc-co-multi-2026', rule: 'OFC s.2.16 (Multi-Unit)', cat: 'Apartments/Turnovers', stage: 'Turnover / Alarm Log', conf: 'Official Law', title: 'Condo & Multi-Unit CO Alarms (2026)', spec: 'Suites + corridors + boiler rooms', desc: 'Existing multi-unit residential buildings require CO alarms in qualifying suites (every storey + near sleeping areas), fuel-burning service rooms, and corridors heated by forced-air fuel-burning equipment.', trap: 'Treating a condo suite turnover as complete without checking central HVAC/corridor triggers.', ref: 'TSSA / O. Reg. 87/25 Guide', refUrl: 'https://www.tssa.org/changes-ontario-fire-code-new-requirements-co-alarms', status: 'Active (Jan 1, 2026)' },
+      { id: 'ofc-smoke-paint', rule: 'Turnover-Alarms', cat: 'Apartments/Turnovers', stage: 'Turnover / Alarm Log', conf: 'Official Law', title: 'Smoke Alarm Lifespan & Paint Ban', spec: '10-year max lifespan', desc: 'Verify manufacture dates on all smoke/CO alarms during every turnover; replace expired units. Check 120 V hardwired power, battery backup, and interconnect continuity. Keep signed move-in test logs.', trap: 'Painting over smoke alarm vents, panels, or outlets during turnover repainting — voids ULC/CSA certification.', ref: 'Ontario Fire Code O. Reg. 213/07', refUrl: 'https://www.ontario.ca/laws/regulation/070213', status: 'Active' },
+      { id: 'r-62-104', rule: 'Rule 62-104', cat: 'Residential', stage: 'Rough-In', conf: 'Official Law', title: 'Baseboard Heater & Receptacle Clearance', spec: 'No outlets above heaters', desc: 'Prohibits mounting electric baseboard heaters directly beneath convenience wall receptacles so hanging cords cannot melt on hot elements. Keep 30 cm (12 in) clear from drapes/furniture.', trap: 'Installing a wall receptacle above an existing baseboard heater during suite renovations.', ref: 'OESC 2024 (ESA)', refUrl: 'https://esasafe.com/role/oesc/', status: 'Active (May 1, 2025)' },
+      { id: 'r-62-114', rule: 'Rule 62-114', cat: 'Residential', stage: 'Rough-In', conf: 'Official Law', title: 'Baseboard Circuit Sizing (80% Rule)', spec: '15A=2880W / 20A=3840W / 30A=5760W (240V)', desc: 'Continuous electric heating loads cannot exceed 80% of breaker rating (max 30 A in dwellings). Wire at 240 V where possible: 14/2 Cu (15 A), 12/2 Cu (20 A), 10/2 Cu (30 A).', trap: 'Overloading a 240 V heating circuit past 80% or wiring a 24 V smart thermostat directly to line-voltage heat.', ref: 'OESC 2024 (ESA)', refUrl: 'https://esasafe.com/role/oesc/', status: 'Active' },
+      { id: 'r-26-708', rule: 'Rule 26-708', cat: 'Apartments/Turnovers', stage: 'Turnover / Alarm Log', conf: 'Official Law', title: 'Balcony / Outdoor Covers & WR Devices', spec: 'WR + Extra Duty bubble cover', desc: 'Outdoor 5-15R/5-20R outlets (including balconies within 2.5 m of grade) require Class A GFCI (Rule 26-704), WR marking on the device, and an Extra Duty weatherproof in-use cover.', trap: 'Using standard indoor receptacles or flat flip-lids on exposed balcony/patio walls.', ref: 'OESC 2024 (ESA)', refUrl: 'https://esasafe.com/role/oesc/', status: 'Active' },
+      { id: 'r-26-704', rule: 'Rule 26-704', cat: 'Safety Devices', stage: 'Rough-In', conf: 'Official Law', title: 'GFCI Protection (Indoor & Outdoor)', spec: '1.5 m indoors / 2.5 m outdoors', desc: 'Class A GFCI required near sinks, tubs, and showers (1.5 m / 5 ft in Ontario) and exterior 5-15R/5-20R outlets within 2.5 m of grade.', trap: 'Applying US 6 ft rules or leaving legacy outdoor outlets ungrounded during turnovers.', ref: 'OESC 2024 Rule 26-704', refUrl: 'https://esasafe.com/role/oesc/', status: 'Active (May 1, 2025)' },
+      { id: 'r-26-658', rule: 'Rule 26-658', cat: 'Safety Devices', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'AFCI Combination-Type Protection', spec: 'Most 125 V 15 A / 20 A circuits', desc: 'Arc-fault protection for bedrooms, living areas, hallways, and closets. Watch shared neutrals on older multi-wire apartment runs.', trap: 'Swapping a tripping AFCI for a standard breaker to stop callbacks.', ref: 'ESA Bulletins Index (26-18-*)', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'r-26-706', rule: 'Rule 26-706', cat: 'Residential', stage: 'Turnover / Alarm Log', conf: 'ESA Bulletin', title: 'Tamper-Resistant (TR) Receptacles', spec: 'All 15 A & 20 A dwelling outlets', desc: 'Internal shutters required on dwelling receptacles (including like-for-like replacements per Bulletin 26-29-6) unless behind stationary appliances or > 2 m high.', trap: 'Installing non-TR contractor bulk packs in rental suites.', ref: 'ESA Bulletin 26-29-6 PDF', refUrl: 'https://esasafe.com/assets/files/esasafe/pdf/Electrical_Safety_Products/Bulletins/26-29-6.pdf', status: 'Active (May 2025)' },
+      { id: 'b-26-23', rule: 'Bulletin 26-23-*', cat: 'Kitchen & Bath', stage: 'Intake / Quote', conf: 'ESA Bulletin', title: 'Kitchen Receptacles (Oct 2026)', spec: 'Dwelling counter spacing & rules', desc: 'Updated ESA bulletin covering receptacle placement and requirements in dwelling-unit kitchens.', trap: 'Relying on pre-2026 notes during kitchen/turnover upgrades.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Updated Oct 2026' },
+      { id: 'r-26-722', rule: 'Rule 26-722', cat: 'Residential', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'Wall & Kitchen Counter Spacing', spec: '1.8 m wall / 900 mm counter', desc: 'Usable wall outlets spaced so no point is > 1.8 m away; kitchen counters follow 900 mm spacing rules (ignoring sinks/built-ins).', trap: 'Measuring across sliding doors or forgetting short backsplash returns.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Updated Oct 2026' },
+      { id: 'r-12-510', rule: 'Rule 12-510', cat: 'Wiring & Panels', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'NMD90 Cable Stapling & Support', spec: '<= 300 mm from box / <= 1.5 m runs', desc: 'Secure cables without crushing insulation; protect with steel nail plates within 38 mm of stud face.', trap: 'Overdriving staples into copper conductors.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'r-12-112', rule: 'Rule 12-112', cat: 'Apartments/Turnovers', stage: 'Intake / Quote', conf: 'Official Law', title: 'Aluminum Branch Wiring Care', spec: 'CO/ALR or approved Al/Cu splices', desc: 'Common in 1960s–70s Scarborough and North York builds. Requires approved connectors and qualified LEC handling.', trap: 'Using standard copper-only twist connectors on aluminum conductors.', ref: 'OESC 2024 (ESA)', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active' },
+      { id: 'r-2-004', rule: 'Rule 2-004', cat: 'Admin & Safety', stage: 'Intake / Quote', conf: 'Official Law', title: 'Notification of Work', spec: 'File before work starts', desc: 'File a Notification of Work with ESA before starting electrical work unless explicitly exempt under Bulletin 02-03.', trap: 'Starting apartment turnover or commercial work without a notification on file.', ref: 'OESC 2024 / Bulletin 02-03-*', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'reg-570-05', rule: 'O. Reg. 570/05', cat: 'Admin & Safety', stage: 'Intake / Quote', conf: 'Official Law', title: 'LEC Licensing & 5-Day Update Rule', spec: 'Notify ESA within 5 business days', desc: 'Contracting electrical work requires an ESA-licensed contractor unless exempt. Licence-information updates must be submitted within five business days.', trap: 'Updating only one profile when holding both LEC and Master Electrician licences.', ref: 'ESA Contractor Licensing', refUrl: 'https://esasafe.com/role/oesc/', status: 'Active' },
+      { id: 'r-2-010', rule: 'Rule 2-010', cat: 'Commercial', stage: 'Intake / Quote', conf: 'Official Law', title: 'Plan Review Threshold (12 kW)', spec: 'Increased 10 kW -> 12 kW', desc: 'Director\'s Order: Section 64 or bi-directional EVSE Plan Review threshold increased from 10 kW to 12 kW effective July 6, 2026. Also applies to 3-phase >=400 A, 1-phase >=600 A, feeders >1000 A.', trap: 'Assuming the old 10 kW threshold on larger commercial/EV jobs.', ref: 'ESA Plan Review (Official)', refUrl: 'https://esasafe.com/business-and-property-owners/electrical-plan-review/', status: 'Active (July 6, 2026)' },
+      { id: 'th-cos-2026', rule: 'Toronto Hydro CoS', cat: 'Commercial', stage: 'Intake / Quote', conf: 'Utility Standard', title: 'Service Entrance, Metering & Vaults', spec: 'ESA authorization first', desc: 'Conditions of Service (eff. Jan 1, 2026; proposed Jan 1, 2027 draft open for review) govern customer connection policies, metering (<750 V Ref. 6), EV charging (Ref. 9), and DER (Ref. 3).', trap: 'Scheduling utility energization before ESA connection authorization is issued.', ref: 'Toronto Hydro CoS', refUrl: 'https://www.torontohydro.com/conditions-of-service', status: 'Active (Jan 1, 2026)' },
+      { id: 'b-02-33', rule: 'Bulletin 02-33-*', cat: 'Wiring & Panels', stage: 'Intake / Quote', conf: 'ESA Bulletin', title: 'Meter Base Plug-In Transfer Devices', spec: 'Supply-side transfer collar rules', desc: 'Addresses meter-base plug-in transfer device installations and approval/coordination requirements.', trap: 'Fitting transfer hardware without verifying utility/ESA acceptance on the service.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Updated May 2026' },
+      { id: 'b-02-11', rule: 'Bulletin 02-11-*', cat: 'Admin & Safety', stage: 'Closeout / ESA', conf: 'ESA Bulletin', title: 'Supports, Barriers & Enforcement', spec: 'Compliance & non-compliance (02-21-*)', desc: 'Covers supports or barriers, compliance enforcement, and handling non-compliant electrical installations.', trap: 'Leaving partial/unlabelled turnover deficiencies undocumented at handoff.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Updated Oct 2026' },
+      { id: 'b-08-06', rule: 'Bulletin 08-06-*', cat: 'Wiring & Panels', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'Dwelling Voltage Drop & Loading', spec: 'Pair with 08-03-* demand factors', desc: 'Covers voltage-drop guidance in dwelling units alongside maximum circuit loading and demand-factor rules.', trap: 'Ignoring long-run conductor sizing on basement/secondary-suite feeds.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'b-06-07', rule: 'Bulletin 06-07-*', cat: 'Wiring & Panels', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'Hot Splitters & Service Taps', spec: 'Pair with 06-09-* overhead rules', desc: 'Addresses hot splitters / tapping existing services and overhead service-conductor attachments.', trap: 'Assuming tap hardware is acceptable without checking utility and ESA limits.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'b-10-22', rule: 'Bulletin 10-22-*', cat: 'Grounding', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'Delta-to-Wye Service Conversion', spec: 'Grounding & bonding requirements', desc: 'Covers grounding and bonding changes when converting a delta service to a grounded wye service.', trap: 'Carrying over legacy delta bond/grounding configurations.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Updated Oct 2026' },
+      { id: 'r-2-024', rule: 'Rule 2-024', cat: 'Commercial', stage: 'Closeout / ESA', conf: 'ESA Bulletin', title: 'Canadian Certification Marks', spec: 'CSA, cUL, cETL, or ULC only', desc: 'All installed electrical equipment in Ontario must carry an SCC-accredited Canadian certification mark.', trap: 'Installing uncertified online fixtures or US-only UL items.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Updated May 2026' },
+      { id: 'r-2-308', rule: 'Rule 2-308', cat: 'Wiring & Panels', stage: 'Rough-In', conf: 'Official Law', title: 'Working Space (1 m Clearance)', spec: '1 m depth / 750 mm wide / 2 m tall', desc: 'Min 1 m depth, 750 mm wide, 2 m headroom, door swings 90°. Max breaker height 1.7 m.', trap: 'Washer/dryer or closet framing encroaching into the 1 m front clearance.', ref: 'OESC 2024 Rule 2-308', refUrl: 'https://esasafe.com/role/oesc/', status: 'Active' },
+      { id: 'r-86-302', rule: 'Rules 86-300 / 86-302', cat: 'EV & ESS', stage: 'Intake / Quote', conf: 'Official Law', title: 'EVSE Circuits, EVEMS & Locked Settings', spec: 'Continuous load + restricted adjustment', desc: 'Dedicated circuit per EVSE unless managed by EVEMS (Rules 86-300, 8-106). Adjustable amperage on fixed-in-place EVSE requires restricted access (tool-locked door or unique password).', trap: 'Assuming an EVEMS waives ESA Notification of Work or leaving dip/app settings unlocked.', ref: 'OESC 2024 Sec. 86', refUrl: 'https://esasafe.com/role/oesc/', status: 'Active (OESC 2024)' },
+      { id: 'b-64-8-4', rule: 'Bulletin 64-8-4', cat: 'EV & ESS', stage: 'Intake / Quote', conf: 'ESA Bulletin', title: 'Residential & Mixed-Use Battery ESS', spec: '1 m spacing / 80 kWh cap reference', desc: 'Covers Rules 64-924 and 64-1100 for residential and mixed-use buildings, location markings, and UL 9540 / 9540A pathways above 20 kWh stacks.', trap: 'Placing non-habitable-rated ESS units inside occupied suites or missing test reports.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Updated Fall 2026' },
+      { id: 'r-64-112', rule: 'Rule 64-112 / 64-218', cat: 'EV & ESS', stage: 'Intake / Quote', conf: 'ESA Bulletin', title: 'Solar PV 120% Busbar & Rapid Shutdown', spec: 'Bulletins 64-02, 64-05, 64-06', desc: 'Backfed PV breakers follow the 120% busbar rule with rapid shutdown and cold-weather Voc checks; October 2026 updates cover PV grounding and installation.', trap: 'Backfeeding a 100 A / 200 A panel past busbar limits instead of derating or tapping supply-side.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Updated Oct 2026' },
+      { id: 'b-68-08', rule: 'Bulletin 68-08-*', cat: 'Grounding', stage: 'Closeout / ESA', conf: 'ESA Bulletin', title: 'Pool, Hot Tub & Spa Bonding', spec: 'Pair with 68-07-* & 84-01-*', desc: 'Updated bonding requirements for pools, hot tubs, and spas, plus DER/generation interconnection guidance.', trap: 'Skipping equipotential bond verification on renovated decks or amenity areas.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Updated Oct 2026' },
+      { id: 'obc-3273', rule: 'OBC 3.2.7.3', cat: 'Emergency', stage: 'Closeout / ESA', conf: 'Official Law', title: 'Emergency Lighting Levels', spec: '>=10 lx avg / >=1 lx min at floor', desc: 'Required in exits, corridors, commercial kitchens, public/universal washrooms, and mag-lock doors.', trap: 'Dark spots under 1 lx along exit paths.', ref: 'Ontario Building Code', refUrl: 'https://www.ontario.ca/laws/regulation/120332', status: 'Active' },
+      { id: 'obc-91096', rule: 'OBC 9.10.9.6', cat: 'Admin & Safety', stage: 'Rough-In', conf: 'Official Law', title: 'Fire-Stopping Penetrations', spec: 'CAN/ULC-S115 system', desc: 'Seal all power, low-voltage, data, and conduit penetrations in fire separations.', trap: 'Leaving data/low-voltage bundles unsealed in rated walls.', ref: 'Ontario Building Code', refUrl: 'https://www.ontario.ca/laws/regulation/120332', status: 'Active' },
+      { id: 'r-8-106-ems', rule: 'Rule 8-106 (10)–(11)', cat: 'EV & ESS', stage: 'Intake / Quote', conf: 'Official Law', title: 'Energy Management Systems & Load Demand', spec: 'EMS sets demand for controlled loads', desc: 'Under OESC 2024 (29th Ed.), an energy management system can establish the demand load for loads it controls, allowing EV charging or additions without oversizing the main service.', trap: 'Assuming an EMS waives ESA Notification of Work or ignoring utility service capacity constraints.', ref: 'OESC 2024 / ESA Hub', refUrl: 'https://esasafe.com/role/oesc/', status: 'Active (May 1, 2025)' },
+      { id: 'r-26-704-garage', rule: 'Rule 26-704 (Outdoor)', cat: 'Safety Devices', stage: 'Rough-In', conf: 'Official Law', title: 'Outdoor GFCI Boundary (2.5 m from Grade)', spec: '5-15R/5-20R within 2.5 m of grade', desc: 'Class A GFCI protection applies to 5-15R and 5-20R receptacles outdoors within 2.5 m of finished grade across occupancies; indoor garage receptacles are not captured by that 2.5 m subrule.', trap: 'Mixing up garage interior rules with exterior patio/grade-level outlets or omitting GFCI-protected downstream labelling.', ref: 'OESC 2024 / ESA Hub', refUrl: 'https://esasafe.com/role/oesc/', status: 'Active (May 1, 2025)' },
+      { id: 'b-02-07-approval', rule: 'Bulletin 02-07-*', cat: 'Admin & Safety', stage: 'Closeout / ESA', conf: 'ESA Bulletin', title: 'Approval of Electrical Equipment', spec: 'Whole assembly must be approved', desc: 'Assembled equipment incorporating approved parts is not automatically deemed approved unless the complete assembly meets approval requirements.', trap: 'Bolting together listed components into a custom enclosure or skid without full-assembly sign-off.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Updated May 2026' },
+      { id: 'b-02-14-incident', rule: 'Bulletin 02-14-*', cat: 'Admin & Safety', stage: 'Closeout / ESA', conf: 'ESA Bulletin', title: 'Reporting Serious Electrical Incidents', spec: 'Report within 48 hours', desc: 'Serious electrical incidents must be reported to ESA within 48 hours; do not disturb or remove wreckage/items at the scene except for safety or inspector permission.', trap: 'Cleaning up or swapping damaged gear before ESA clearance.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'b-06-09-overhead', rule: 'Bulletin 06-09-*', cat: 'Wiring & Panels', stage: 'Intake / Quote', conf: 'ESA Bulletin', title: 'Attachment of Overhead Service Conductors', spec: '4.5 m–9 m point / >=1 m openings', desc: 'Ontario amendments specify point-of-attachment height (4.5 m to 9 m above grade/sidewalk) and at least 1 m clearance from windows, doors, and porches for lower runs.', trap: 'Mounting service masts or brackets on a different side than the service head or crowding openings.', ref: '2024 Ontario Amendments PDF', refUrl: 'https://esasafe.com/assets/files/esasafe/pdf/amendments/2024/2024-Ontario-Amendments-Final.pdf', status: 'Active (May 1, 2025)' },
+      { id: 'b-10-15-meter-ground', rule: 'Bulletin 10-15-*', cat: 'Grounding', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'Grounding with Supply-Side Meter Base', spec: 'Pair with 10-10-* & 10-14-*', desc: 'Covers grounding and bonding considerations when meter bases sit on the supply side of service boxes, alongside generator transfer and equipotential bonding bulletins.', trap: 'Guessing bond paths on split or altered service entrances.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Updated Oct 2025' },
+      { id: 'b-26-26-basement', rule: 'Bulletin 26-26-*', cat: 'Residential', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'Receptacles in Basements, Utility & Bath Areas', spec: 'Unfinished, laundry & tub/shower zones', desc: 'ESA bulletin covering receptacle requirements for unfinished basements, utility/laundry rooms and closets, and bathtub or shower stall areas in dwellings.', trap: 'Skipping required utility/laundry receptacles during suite or basement turnouts.', ref: 'ESA Bulletins Index', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'th-cos-ref6-ref9', rule: 'TH CoS Ref. 6 & 9', cat: 'Commercial', stage: 'Intake / Quote', conf: 'Utility Standard', title: 'Metering (<=750 V) & EV Charging Connections', spec: '2027 draft cycle open for review', desc: 'Toronto Hydro\'s Reference 6 (metering <=750 V) and Reference 9 (EV charging connections) sit alongside Ref. 3 (DER); proposed 2027 updates target Jan 1, 2027.', trap: 'Designing multi-unit EV or meter rooms against outdated reference docs without checking the revision log.', ref: 'Toronto Hydro Conditions of Service', refUrl: 'https://www.torontohydro.com/conditions-of-service', status: 'Active (2027 Draft)' },
+
+      // Merged PDF Bulletins (02-03-19, 2-7-41, 2-9-9, 2-11-29, 02-14-10, 02-16-8, 02-21-7, 04-05-15, 06-07-9, 08-03-16, 08-06-5, 10-14-11, 12-19-17)
+      { id: 'b-2-3-19-exemptions', rule: 'Bulletin 2-3-19 (Rule 2-005)', cat: 'Admin & Safety', stage: 'Intake / Quote', conf: 'ESA Bulletin', title: 'Notification Exemptions & Dwelling Limits', spec: '<=30 A/130 V LEC; <=15 A/130 V owner', desc: 'LEC replacements of utilization equipment/receptacles/switches (<=30 A, <=130 V, no panel work) and appliances (<=30 A, <=240 V, excl. A/C) need no notification in owner-occupied dwellings. Single-dwelling owners can swap luminaires/switches (<=15 A, <=130 V) on non-recessed, non-Al/K&T circuits. Class 2/LPS load side <=100 VA exempt.', trap: 'Treating high-rise condos as single dwellings, swapping surface luminaires to recessed without notice, or detaching wiring during 2-005 e) repairs.', ref: 'ESA Bulletin 2-3-19 (May 2025)', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'b-2-7-41-meters', rule: 'Bulletin 2-7-41 (Rules 2-022/2-024)', cat: 'Commercial', stage: 'Closeout / ESA', conf: 'ESA Bulletin', title: 'Equipment Approvals, CE Ban & Sub-Meters', spec: 'No CE; Measurement Canada AE-xxxx OK', desc: 'Only SCC-accredited Canadian certification marks meet Rules 2-022/2-024; CE is a self-declaration mark not recognized in Canada. Customer-owned sub-meters after the service switch are accepted if Measurement Canada-approved (AE-xxxx / maple leaf) or ANSI/CAN/UL certified.', trap: 'Accepting CE-marked gear or failing to verify AE-xxxx approval numbers in the ISED database.', ref: 'ESA Bulletin 2-7-41 (May 2026)', refUrl: 'https://ised-isde.canada.ca/app/scr/nac/web/search-recherche', status: 'Active (May 2026)' },
+      { id: 'b-2-9-9-workspace', rule: 'Bulletin 2-9-9 (Rules 2-308/2-310)', cat: 'Wiring & Panels', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'Working Space, Headroom & 750 mm Egress', spec: '1 m (<1200A) / 1.5 m (>=1200A or >750V)', desc: 'Working space is based on equipment nameplate rating, not breaker trip setting. Service panels need 2 m headroom (2.2 m if bare live parts exposed on switchboards); dwelling breaker handles <=1.7 m. Egress width >=750 mm; dry-core transformers >50 kVA need 1 m side termination access.', trap: 'Floor-mounting dry-core transformers under panels/disconnects or letting washer/dryer stacks or ducts pinch egress below 750 mm.', ref: 'ESA Bulletin 2-9-9 (May 2025)', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'b-2-11-29-epr', rule: 'Bulletin 2-11-29 (Rule 2-010)', cat: 'Commercial', stage: 'Intake / Quote', conf: 'ESA Bulletin', title: 'Electronic Plan Review (EPR) & EVSE Caps', spec: 'EPR only; >12 kW Sec. 64; >20% EVSE', desc: 'All plan review submissions must use the EPR Portal (no email/fax/paper; 10 business days to cure incomplete filings). Required for 3-ph >=400 A, 1-ph >=600 A, feeders >1000 A, Sec. 64/bi-directional EVSE >12 kW, and non-single-dwelling multi-EVSE >20% of service.', trap: 'Grouping multiple civic addresses under one EPR submission or derating inverter export to dodge the 12 kW nameplate trigger.', ref: 'ESA Bulletin 2-11-29 (Oct 2026)', refUrl: 'https://esasafe.com/business-and-property-owners/electrical-plan-review/', status: 'Active (Oct 2026)' },
+      { id: 'b-2-14-10-reporting', rule: 'Bulletin 2-14-10 (Rule 2-007)', cat: 'Admin & Safety', stage: 'Closeout / ESA', conf: 'ESA Bulletin', title: 'Serious Electrical Incident Reporting', spec: '48 hrs · 1-877-372-7233 / MOL', desc: 'Report fatalities, critical injuries, electrical fires/explosions, or >750 V contacts/fires to ESA within 48 hours (FAX 1-800-472-5485). Workplace injuries also require Ministry of Labour (1-800-531-5551). Barricade and preserve scene.', trap: 'Disturbing evidence or omitting MOL notification on occupational injuries.', ref: 'ESA Bulletin 2-14-10 (May 2025)', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'b-2-16-8-appeals', rule: 'Bulletin 2-16-8 (Rule 2-018)', cat: 'Admin & Safety', stage: 'Closeout / ESA', conf: 'ESA Bulletin', title: 'Defect Disputes & 15-Day Order Appeals', spec: '3-step appeal · 15-day deadline', desc: 'Discuss Defect Notices with the Inspector first, escalating to Senior Inspector, Technical Advisor, or GM. Orders can be appealed within 15 days to Director of Appeals: (1) Director review, (2) Review Panel, (3) Divisional Court.', trap: 'Missing the 15-day appeal window after an Order is issued.', ref: 'ESA Bulletin 2-16-8 (May 2025)', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'b-2-21-7-defects', rule: 'Bulletin 2-21-7 (Rules 2-018/2-030)', cat: 'Admin & Safety', stage: 'Closeout / ESA', conf: 'ESA Bulletin', title: 'Defect Classes, Postponements & Deviations', spec: 'L&OP / Defect / Warning Defect', desc: 'L&OP defects need immediate action; Defects block defective-part progress until re-inspected; Warning Defects allow work to proceed. Deviations require applicant filing + owner acknowledgment; postponements are one-time/site-specific.', trap: 'Repeating unresolved warnings/postponements, causing escalation to formal Defects or Orders.', ref: 'ESA Bulletin 2-21-7 (May 2025)', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'b-4-5-15-colours', rule: 'Bulletin 4-5-15 (Rules 4-024/4-032)', cat: 'Wiring & Panels', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'Conductor ID, Half-Lap Tape & 3-Phase Colours', spec: 'A=Red, B=Black, C=Blue, N=White', desc: 'Neutrals/bonds <=#2 AWG require continuous white/green (or stripes); larger/conversions allow CSA C22.2 No. 197 half-lapped tape (>=150 mm in large gear; weather-resistant outdoors). NMSC jacket colours are marketing only. Utility/HV 3-phase may mark Phase B white/yellow.', trap: 'Confusing utility white/yellow Phase B markings with neutral lugs during service tie-ins.', ref: 'ESA Bulletin 4-5-15 (May 2025)', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'b-6-7-9-splitters', rule: 'Bulletin 6-7-9 (Rules 6-200/6-212)', cat: 'Wiring & Panels', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'Hot Splitters & Service Box Taps', spec: '<=6 subdivisions · max 1 tap', desc: 'Existing hot splitters may add a sub-service without a main disconnect if <=6 subdivisions and within 12-month max demand or written demand calc. Service-box taps allow max 1 tap (line/load) with independent clamping per conductor.', trap: 'Using IPCs on primary conductors (Rule 75-504) or tapping inside meter sockets without multi/dual lugs.', ref: 'ESA Bulletin 6-7-9 (May 2025)', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'b-8-3-16-demand', rule: 'Bulletin 8-3-16 (Rules 8-200/8-304)', cat: 'Residential', stage: 'Intake / Quote', conf: 'ESA Bulletin', title: 'Row Housing, Alarms, LEDs & Heat Pumps', spec: '100% heat pump demand factor', desc: 'Back-to-back and stacked townhouses with ground access are single dwellings (Rule 8-200). Known-load 2-wire circuits may exceed 12/15 outlets for alarms or LEDs within continuous OCPD/dimmer limits. Heat pumps take 100% demand; LDC peak = (max kWh*1.25*1000)/240.', trap: 'Applying Sec. 62 demand factors to heat pumps or ignoring supplemental heat interlocks.', ref: 'ESA Bulletin 8-3-16 (May 2025)', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'b-8-6-5-vd', rule: 'Bulletin 8-6-5 (Rule 8-102)', cat: 'Wiring & Panels', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'Dwelling Voltage Drop & Mixed Wire Lengths', spec: '<20 m combo panel -> 5% branch max', desc: 'If consumer service/feeder to combo panel is <20 m, branch circuits may use up to 5% drop. Table B1 gives mixed-gauge limits (e.g., 10 m #12 Cu on 15 A leaves 31.7 m #14 Cu). Appliances/kitchens use Table D3.', trap: 'Applying Table 68 to dedicated kitchen/appliance/heating circuits instead of Table D3.', ref: 'ESA Bulletin 8-6-5 (May 2025)', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'b-10-14-11-bonding', rule: 'Bulletin 10-14-11 (Rule 10-700)', cat: 'Grounding', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'Gas Pipe, CSST & Drain Equipotential Bonding', spec: '#6 Cu / #4 Al open; #10 Cu / #8 Al concealed', desc: 'Bond metal gas piping to the electrical system (never an isolated ground rod; interconnect electrodes per 10-702). CSST follows TSSA/B149.1. Bond earth-contacting metal wastewater piping; insulating couplings break continuity.', trap: 'Putting aluminum bonding conductors in direct contact with copper piping.', ref: 'ESA Bulletin 10-14-11 (May 2025)', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' },
+      { id: 'b-12-19-17-nmsc', rule: 'Bulletin 12-19-17 (Rule 12-566)', cat: 'Wiring & Panels', stage: 'Rough-In', conf: 'ESA Bulletin', title: 'NMSC Framing, Sleeves, Plenums & Wet Ban', spec: '32 mm edge / 25 mm duct gap / no NMD90 UG', desc: 'NMSC <32 mm from framing edge requires approved plates/bushings (>=1.3 mm ferrous guards on studs). Keep >=25 mm from heating ducts; guard strips if >1 m joist spacing; protect <1.5 m drops (no ENT <1.5 m). Max 1 cable/clamp unless listed; splices must stay accessible.', trap: 'Fishing NMSC in metal studs or return-air plenums, drilling box backs, or running NMD90 in underground conduit.', ref: 'ESA Bulletin 12-19-17 (May 2025)', refUrl: 'https://esasafe.com/electrical-products/bulletins/', status: 'Active (May 2025)' }
+    ];
+
+    const OFFICIAL_REFS = [
+      { title: 'O. Reg. 87/25: Fire Code (CO Alarms)', org: 'Ontario e-Laws', updated: 'Effective Jan 1, 2026', url: 'https://www.ontario.ca/laws/regulation/r25087', desc: 'Official regulation amending O. Reg. 213/07 to expand CO alarm requirements to every storey and multi-unit buildings.' },
+      { title: 'OESC 2024 (29th Edition) & O. Reg. 164/99', org: 'Electrical Safety Authority (ESA)', updated: 'Effective May 1, 2025', url: 'https://esasafe.com/role/oesc/', desc: 'Official hub for the 2024 Ontario Electrical Safety Code, amendments, and Director\'s Orders.' },
+      { title: 'ESA Electrical Plan Review (12 kW Rule 2-010)', org: 'ESA Plan Review Dept.', updated: 'Effective July 6, 2026', url: 'https://esasafe.com/business-and-property-owners/electrical-plan-review/', desc: 'EPR portal requirements and Rule 2-010 Plan Review thresholds (Bulletin 2-11-29).' },
+      { title: 'Measurement Canada Notice of Approval Search', org: 'ISED Canada', updated: 'Live Database', url: 'https://ised-isde.canada.ca/app/scr/nac/web/search-recherche', desc: 'Verify AE-xxxx sub-meter approvals referenced in ESA Bulletin 2-7-41.' },
+      { title: 'Toronto Hydro Conditions of Service', org: 'Toronto Hydro', updated: 'Eff. Jan 1, 2026 (2027 draft)', url: 'https://www.torontohydro.com/conditions-of-service', desc: 'Connection policies, Revision #25 Summary, Metering Ref. 6 (<750 V), DER Ref. 3, and EV Ref. 9.' },
+      { title: 'ESA OESC Technical Bulletins Index', org: 'Electrical Safety Authority (ESA)', updated: 'Live Index', url: 'https://esasafe.com/electrical-products/bulletins/', desc: 'Master directory for Bulletins 2-3-19, 2-7-41, 2-9-9, 2-11-29, 2-14-10, 2-16-8, 2-21-7, 4-5-15, 6-7-9, 8-3-16, 8-6-5, 10-14-11, and 12-19-17.' },
+      { title: 'Bulletin 26-29-6: Replacements & Alterations (PDF)', org: 'ESA', updated: 'Issued May 2025', url: 'https://esasafe.com/assets/files/esasafe/pdf/Electrical_Safety_Products/Bulletins/26-29-6.pdf', desc: 'Apartment turnover reference for TR/GFCI/AFCI swaps.' },
+      { title: 'TSSA: 2026 Ontario Fire Code CO Alarms', org: 'TSSA', updated: 'Dec 18, 2025', url: 'https://www.tssa.org/changes-ontario-fire-code-new-requirements-co-alarms', desc: 'Plain-English summary of O. Reg. 87/25 multi-unit and home CO alarm mandates.' },
+      { title: 'Ontario Building Code (O. Reg. 332/12)', org: 'Ontario e-Laws', updated: 'Active Law', url: 'https://www.ontario.ca/laws/regulation/120332', desc: 'Fire-stopping, emergency lighting, and 750 mm egress requirements.' }
+    ];
+
+    const CHECKLISTS = {
+      roughin: [
+        'ESA Notification of Work filed (or Rule 2-005 exemption verified per Bulletin 2-3-19)',
+        'NMD90 stapled <=300 mm of boxes, 1 cable/clamp, >=25 mm from ducts (12-19-17)',
+        'Steel nail plates / >=1.3 mm guards where <32 mm from framing edge; steel studs grommeted',
+        'Baseboard heaters NOT placed under convenience outlets (Rule 62-104)',
+        'Baseboard circuits sized to 80% continuous rule (Rule 62-114)',
+        'Gas piping/drains bonded to electrical system (10-700); fire separations sealed (CAN/ULC-S115)'
+      ],
+      final: [
+        'Every fixture/device displays SCC-accredited Canadian mark — NO CE marks (Bulletin 2-7-41)',
+        'Smoke/CO alarms dated (<10 yrs), unpainted, & CO on every storey (O. Reg. 87/25)',
+        'Balcony/outdoor outlets have GFCI, WR mark & Extra Duty bubble cover (Rule 26-708)',
+        'Working space & 750 mm egress clear; conductor tape half-lapped (Bulletins 2-9-9 & 4-5-15)',
+        'ESA connection authorization received BEFORE Toronto Hydro energization',
+        'Signed move-in Smoke/CO test log saved in turnover binder'
+      ]
+    };
+
+    const BOROUGHS = [
+      { name: 'Old Toronto', era: 'Pre-1950s & High-Rise', trap: 'Knob-and-tube, plaster walls, tight condo elevator/noise windows.' },
+      { name: 'Scarborough', era: '1960s–70s & Towers', trap: 'Aluminum wiring, older panels, concrete slab ceilings.' },
+      { name: 'North York', era: 'Mid-Century & Infill', trap: 'Service upgrades, EV load calcs, strict property access.' },
+      { name: 'Etobicoke', era: 'Industrial & Res.', trap: '347/600 V warehouse mix, unpermitted basement suites.' },
+      { name: 'East York', era: 'Post-War Walk-Ups', trap: 'Legacy services, shared neutrals causing nuisance trips.' },
+      { name: 'York', era: 'Duplexes & Conversions', trap: 'Multi-unit fire separations, smoke/CO interconnections.' }
+    ];
+
+    const STAGES = ['All Stages', 'Intake / Quote', 'Rough-In', 'Turnover / Alarm Log', 'Closeout / ESA'];
+    const CATEGORIES = ['All', 'Apartments/Turnovers', 'Emergency', 'Residential', 'Safety Devices', 'Kitchen & Bath', 'Wiring & Panels', 'Grounding', 'Commercial', 'EV & ESS', 'Admin & Safety'];
+    let activeStage = 'All Stages';
+    let activeCat = 'All';
+
+    function navigate(view) {
+      document.querySelectorAll('[id^="view-"]').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${view}`)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = `nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition ${active ? 'bg-[#2563eb] text-white font-semibold' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`;
+      });
+      document.querySelectorAll('.mob-nav').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = `mob-nav py-2.5 ${active ? 'text-blue-600 dark:text-blue-400 font-bold' : 'text-slate-500 dark:text-slate-400'}`;
+      });
+      closeDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function openDrawer() { const sb = document.getElementById('sidebar'); sb.classList.remove('hidden', '-translate-x-full'); sb.classList.add('flex'); document.getElementById('drawerBackdrop').classList.remove('hidden'); }
+    function closeDrawer() { if (window.innerWidth >= 900) return; const sb = document.getElementById('sidebar'); sb.classList.add('-translate-x-full'); document.getElementById('drawerBackdrop').classList.add('hidden'); setTimeout(() => { if (window.innerWidth < 900) sb.classList.add('hidden'); }, 200); }
+    function toggleTheme() { const isDark = document.documentElement.classList.toggle('dark'); localStorage.setItem('toecdb_theme', isDark ? 'dark' : 'light'); }
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2400); }
+
+    const heroSearch = document.getElementById('heroSearch');
+    const heroDropdown = document.getElementById('heroDropdown');
+    const codeSearchInput = document.getElementById('codeSearchInput');
+    function rankMatches(q) {
+      q = q.trim().toLowerCase(); if (!q) return [];
+      return RULES.map(r => {
+        const hay = `${r.rule} ${r.cat} ${r.stage} ${r.conf} ${r.title} ${r.spec} ${r.desc} ${r.trap}`.toLowerCase();
+        return { r, s: (r.rule.toLowerCase().includes(q) ? 10 : 0) + (r.title.toLowerCase().includes(q) ? 6 : 0) + (hay.includes(q) ? 3 : 0) };
+      }).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 7).map(x => x.r);
+    }
+    heroSearch.addEventListener('input', () => {
+      const m = rankMatches(heroSearch.value);
+      if (!m.length) { heroDropdown.classList.add('hidden'); return; }
+      heroDropdown.innerHTML = m.map(x => `<button type="button" onclick="openRule('${x.id}')" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 flex justify-between gap-2"><div><div class="text-xs font-bold text-blue-600">${x.rule} &bull; <span class="text-slate-900 dark:text-white">${x.title}</span></div><div class="text-[11px] text-slate-500">${x.spec}</div></div><span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 shrink-0">${x.stage}</span></button>`).join('');
+      heroDropdown.classList.remove('hidden');
+    });
+    document.addEventListener('click', e => { if (!document.getElementById('heroSearchWrap')?.contains(e.target)) heroDropdown.classList.add('hidden'); });
+    function quickSearch(t) { heroSearch.value = t; goToSearch(t); }
+    function goToSearch(t) { heroDropdown.classList.add('hidden'); activeStage = 'All Stages'; activeCat = 'All'; codeSearchInput.value = t; navigate('codes'); renderChips(); renderRules(); }
+    function openRule(id) {
+      heroDropdown.classList.add('hidden');
+      const r = RULES.find(x => x.id === id); if (r) pushRecent(r);
+      activeStage = 'All Stages'; activeCat = 'All'; codeSearchInput.value = ''; navigate('codes'); renderChips(); renderRules();
+      setTimeout(() => { const el = document.getElementById(id); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('jump-highlight'); setTimeout(() => el.classList.remove('jump-highlight'), 2400); } }, 120);
+    }
+
+    function getRecent() { try { return JSON.parse(localStorage.getItem('toecdb_recent_v4')) || RULES.slice(0, 4); } catch { return RULES.slice(0, 4); } }
+    function pushRecent(r) { localStorage.setItem('toecdb_recent_v4', JSON.stringify([r, ...getRecent().filter(x => x.id !== r.id)].slice(0, 4))); renderRecent(); }
+    function clearHistory() { localStorage.removeItem('toecdb_recent_v4'); renderRecent(); showToast('History cleared'); }
+    function renderRecent() {
+      const list = getRecent();
+      document.getElementById('recentList').innerHTML = list.map(r => `<li><button onclick="openRule('${r.id}')" class="w-full flex justify-between gap-2 py-1 hover:text-blue-600 text-left"><span class="truncate font-medium">${r.rule} — ${r.title}</span><span class="text-[10px] text-slate-400 shrink-0">${r.conf}</span></button></li>`).join('');
+    }
+
+    function renderChips() {
+      document.getElementById('stageChips').innerHTML = `<span class="text-[10px] font-bold text-slate-400 uppercase shrink-0 mr-1">Stage:</span>` + STAGES.map(st => `<button onclick="activeStage='${st}'; renderChips(); renderRules();" class="shrink-0 px-2.5 py-1 rounded-md text-[11px] font-semibold border transition ${activeStage === st ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${st}</button>`).join('');
+      document.getElementById('categoryChips').innerHTML = `<span class="text-[10px] font-bold text-slate-400 uppercase shrink-0 mr-1">Topic:</span>` + CATEGORIES.map(cat => `<button onclick="activeCat='${cat}'; renderChips(); renderRules();" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${activeCat === cat ? 'bg-navy-900 text-white border-navy-900 dark:bg-blue-600 dark:border-blue-600' : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-700'}">${cat}</button>`).join('');
+    }
+    function confBadgeClass(c) {
+      if (c === 'Official Law') return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800';
+      if (c === 'Utility Standard') return 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800';
+      return 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800';
+    }
+    function renderRules() {
+      const q = (codeSearchInput?.value || '').trim().toLowerCase();
+      const filtered = RULES.filter(r =>
+        (activeStage === 'All Stages' || r.stage === activeStage) &&
+        (activeCat === 'All' || r.cat === activeCat) &&
+        (!q || `${r.rule} ${r.cat} ${r.stage} ${r.conf} ${r.title} ${r.spec} ${r.desc} ${r.trap}`.toLowerCase().includes(q))
+      );
+      document.getElementById('codeMatchCount').textContent = `${filtered.length} of ${RULES.length} rules`;
+      document.getElementById('homeRuleCountText').textContent = `${RULES.length} verified rules & bulletins`;
+      document.getElementById('headerEntryBadge').textContent = `TOECDB v4.3.2 — ${RULES.length} entries`;
+      document.getElementById('rulesContainer').innerHTML = filtered.map(r => `
+        <article id="${r.id}" onclick="pushRecent(RULES.find(x=>x.id==='${r.id}'))" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2 cursor-pointer hover:border-blue-500 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex flex-wrap justify-between items-center gap-1.5">
+              <span class="text-xs font-extrabold text-blue-600 dark:text-blue-400">${r.rule}</span>
+              <div class="flex flex-wrap gap-1">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded border ${confBadgeClass(r.conf)}">${r.conf}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${r.stage}</span>
+              </div>
+            </div>
+            <h3 class="text-sm font-bold">${r.title}</h3>
+            <div class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">${r.spec}</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${r.desc}</p>
+            <div class="text-[11px] rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 px-2.5 py-1.5 text-amber-900 dark:text-amber-200"><strong>Field Trap:</strong> ${r.trap}</div>
+          </div>
+          <div class="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between gap-2 text-[11px]">
+            <span class="text-slate-500">${r.status}</span>
+            <a href="${r.refUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="font-semibold text-blue-600 hover:underline truncate">${r.ref} &nearr;</a>
+          </div>
+        </article>`).join('') || '<div class="col-span-full text-center py-8 text-sm text-slate-500">No matching rules.</div>';
+    }
+    codeSearchInput?.addEventListener('input', renderRules);
+
+    function renderReferences() {
+      document.getElementById('referencesContainer').innerHTML = OFFICIAL_REFS.map(ref => `<a href="${ref.url}" target="_blank" rel="noopener noreferrer" class="block rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 hover:border-blue-500 space-y-2"><div class="flex justify-between gap-2"><h3 class="text-sm font-bold">${ref.title}</h3><span class="text-blue-600">&nearr;</span></div><div class="flex gap-2 text-[11px]"><span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-blue-700 font-semibold">${ref.org}</span><span class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 font-semibold">${ref.updated}</span></div><p class="text-xs text-slate-600 dark:text-slate-300">${ref.desc}</p></a>`).join('');
+    }
+
+    function loadChk(k) { try { return JSON.parse(localStorage.getItem(`toecdb_chk_${k}`)) || {}; } catch { return {}; } }
+    function toggleChk(k, i) { const s = loadChk(k); s[i] = !s[i]; localStorage.setItem(`toecdb_chk_${k}`, JSON.stringify(s)); renderChecklist(k); }
+    function resetChecklist(k) { localStorage.removeItem(`toecdb_chk_${k}`); renderChecklist(k); showToast('Checklist reset'); }
+    function renderChecklist(k) {
+      const items = CHECKLISTS[k], st = loadChk(k); let done = 0;
+      document.getElementById(`${k}Checklist`).innerHTML = items.map((t, i) => { const c = !!st[i]; if (c) done++; return `<li class="rounded-lg border border-slate-200 dark:border-slate-800 p-2.5"><label class="flex items-start gap-2.5 cursor-pointer text-xs"><input type="checkbox" ${c ? 'checked' : ''} onchange="toggleChk('${k}', ${i})" class="mt-0.5 w-4 h-4 accent-blue-600" /><span class="${c ? 'line-through text-slate-400' : ''}">${t}</span></label></li>`; }).join('');
+      const pct = Math.round((done / items.length) * 100);
+      document.getElementById(`${k}Pct`).textContent = `${pct}%`;
+      document.getElementById(`${k}Bar`).style.width = `${pct}%`;
+    }
+
+    const INS_KEY = 'toecdb_inspectors_v1';
+    function getInspectors() { try { return JSON.parse(localStorage.getItem(INS_KEY)) || [{ id: '1', borough: 'Scarborough', label: 'Territory Note', scope: 'Apartments', quirk: 'Verifies CO/ALR & panel schedules.' }]; } catch { return []; } }
+    function renderBoroughs() { document.getElementById('boroughCards').innerHTML = BOROUGHS.map(b => `<div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-1.5"><div class="flex justify-between"><h3 class="text-sm font-extrabold">${b.name}</h3><span class="text-[10px] px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-blue-700 font-semibold">${b.era}</span></div><p class="text-xs text-slate-600 dark:text-slate-300"><strong>Traps:</strong> ${b.trap}</p></div>`).join(''); }
+    function renderInspectors() {
+      const q = (document.getElementById('inspectorFilter')?.value || '').trim().toLowerCase();
+      document.getElementById('inspectorRows').innerHTML = getInspectors().filter(x => !q || `${x.borough} ${x.label} ${x.scope} ${x.quirk}`.toLowerCase().includes(q)).map(x => `<tr><td class="py-2 pr-3 font-semibold text-blue-600">${x.borough}</td><td class="py-2 pr-3">${x.label}</td><td class="py-2 pr-3">${x.scope}</td><td class="py-2 pr-3">${x.quirk}</td><td class="py-2 text-right"><button onclick="delInspector('${x.id}')" class="text-rose-600 font-semibold">Delete</button></td></tr>`).join('');
+    }
+    function delInspector(id) { localStorage.setItem(INS_KEY, JSON.stringify(getInspectors().filter(x => x.id !== id))); renderInspectors(); }
+    document.getElementById('inspectorForm').addEventListener('submit', e => {
+      e.preventDefault(); const l = getInspectors();
+      l.unshift({ id: String(Date.now()), borough: document.getElementById('insBorough').value, label: document.getElementById('insLabel').value.trim(), scope: document.getElementById('insScope').value.trim(), quirk: document.getElementById('insQuirk').value.trim() });
+      localStorage.setItem(INS_KEY, JSON.stringify(l)); e.target.reset(); renderInspectors(); showToast('Saved');
+    });
+    document.getElementById('inspectorFilter')?.addEventListener('input', renderInspectors);
+
+    function runCalculators() {
+      const bus = +document.getElementById('busRating').value || 200;
+      const main = +document.getElementById('mainBreaker').value || 200;
+      const derKw = +document.getElementById('derKw').value || 0;
+      const maxBackfed = Math.max(0, (bus * 1.2) - main);
+      const prNote = derKw > 12 ? `<span class="text-rose-600 font-bold">Exceeds 12 kW — ESA Plan Review required (Rule 2-010).</span>` : `<span class="text-emerald-700 dark:text-emerald-400 font-semibold">&le;12 kW — below Sec. 64/bi-directional EVSE Plan Review threshold.</span>`;
+      document.getElementById('busbarResult').innerHTML = `<div>Max 120% backfed breaker (opposite end): <strong>${maxBackfed.toFixed(0)} A</strong></div><div>Plan Review check: ${prNote}</div>`;
+
+      const watts = +document.getElementById('bbWatts').value || 0;
+      const volts = +document.getElementById('bbVolts').value || 240;
+      const amps = watts / volts;
+      const minBreaker = amps / 0.8;
+      let rec = '';
+      if (watts === 0) rec = 'Enter baseboard wattage to calculate.';
+      else if (minBreaker <= 15) rec = `<strong>15 A</strong> ${volts === 240 ? '2-pole' : '1-pole'} breaker &bull; <strong>14/2 Cu NMD90</strong>`;
+      else if (minBreaker <= 20) rec = `<strong>20 A</strong> ${volts === 240 ? '2-pole' : '1-pole'} breaker &bull; <strong>12/2 Cu NMD90</strong>`;
+      else if (minBreaker <= 30) rec = `<strong>30 A</strong> ${volts === 240 ? '2-pole' : '1-pole'} breaker &bull; <strong>10/2 Cu NMD90</strong>`;
+      else rec = `<span class="text-rose-600 font-bold">Exceeds 30 A dwelling max! Split into 2+ circuits.</span>`;
+      document.getElementById('bbResult').innerHTML = `<div>Load: <strong>${amps.toFixed(1)} A</strong> @ ${volts} V (80% min breaker: <strong>${minBreaker.toFixed(1)} A</strong>)</div><div>Recommended: ${rec}</div>`;
+
+      const c14 = +document.getElementById('calc14').value || 0, c12 = +document.getElementById('calc12').value || 0, dev = +document.getElementById('calcDev').value || 0, bond = +document.getElementById('calcBond').value || 0;
+      document.getElementById('boxFillResult').innerHTML = `Est. volume: <strong>${Math.round((c14 * 2 + dev * 2 + bond) * 20.5 + (c12 * 2) * 25.2)} cm&sup3;</strong>`;
+
+      const v = +document.getElementById('calcVolts').value || 120, a = +document.getElementById('calcAmps').value || 0, m = +document.getElementById('calcMeters').value || 0;
+      const dp = ((2 * m * a * 0.01724 / 2.08) / v) * 100;
+      document.getElementById('loadResult').innerHTML = `Load: <strong>${(v * a).toLocaleString()} W</strong> &bull; 12 AWG drop: <strong class="${dp > 3 ? 'text-rose-600' : 'text-emerald-600'}">${dp.toFixed(2)}%</strong>`;
+    }
+
+    function saveQuickNote() { localStorage.setItem('toecdb_quick_note', document.getElementById('quickNote').value); }
+    function exportBackupJSON() {
+      const b = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), roughin: loadChk('roughin'), final: loadChk('final'), inspectors: getInspectors(), quickNote: localStorage.getItem('toecdb_quick_note') || '' }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'toecdb-v4-backup.json'; a.click(); showToast('Backup downloaded');
+    }
+    function importBackupJSON(e) {
+      const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
+      r.onload = () => { try { const d = JSON.parse(r.result); if (d.roughin) localStorage.setItem('toecdb_chk_roughin', JSON.stringify(d.roughin)); if (d.final) localStorage.setItem('toecdb_chk_final', JSON.stringify(d.final)); if (Array.isArray(d.inspectors)) localStorage.setItem(INS_KEY, JSON.stringify(d.inspectors)); if (typeof d.quickNote === 'string') { localStorage.setItem('toecdb_quick_note', d.quickNote); document.getElementById('quickNote').value = d.quickNote; } renderChecklist('roughin'); renderChecklist('final'); renderInspectors(); showToast('Restored'); } catch { showToast('Invalid JSON'); } };
+      r.readAsText(f);
+    }
+
+    if (localStorage.getItem('toecdb_theme') === 'dark') document.documentElement.classList.add('dark');
+    document.getElementById('quickNote').value = localStorage.getItem('toecdb_quick_note') || '';
+    navigate('home'); renderChips(); renderRules(); renderReferences(); renderRecent(); renderChecklist('roughin'); renderChecklist('final'); renderBoroughs(); renderInspectors(); runCalculators();
+  </script>
+</body>
+</html>
